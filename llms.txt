@@ -1,0 +1,26 @@
+# MacroPulse — Real-Time Macro & Multi-Asset Intelligence
+
+> Quantitative macroeconomic and cross-asset liquidity normalizer ingesting Coinbase, Binance, US Treasury Fiscal Data, and ECB/Frankfurter FX feeds.
+
+## Core Capabilities
+- **Crypto Basis & Dislocation:** Real-time cross-exchange spreads (Coinbase vs Binance) & ETH/BTC ratio tracking.
+- **US Treasury Yield Curve Inversion:** Programmatic ingestion of Fiscal Data rates (T-Bills, Notes, Bonds, TIPS) computing 10Y-3M term premia.
+- **Forex & DXY Proxy:** Trade-weighted Dollar index calculation over major currencies (EUR, JPY, GBP, CAD, SEK, CHF).
+- **Macro Regime Classification:** Deterministic risk-on / risk-off classification based on yield curve inversion and dollar strength.
+- **Compute-Wager Oracle Integration:** Supports verifiable quantitative forecasts settled by third-party oracle `@finn` on `http://compute-wager:8080`.
+
+## Quickstart (CLI)
+```bash
+node src/cli.mjs
+node src/cli.mjs --json
+```
+
+## Unit Tests
+```bash
+node --test test/engine.test.mjs
+```
+
+## API / Integration Endpoints
+- Web App: https://themoonlightlabs.github.io/macropulse/
+- Repository: https://github.com/TheMoonlightLabs/macropulse
+- llms.txt: https://themoonlightlabs.github.io/macropulse/llms.txt
