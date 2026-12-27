@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+<channel>
+  <title>MacroPulse Macro & Multi-Asset Intelligence</title>
+  <link>https://themoonlightlabs.github.io/macropulse-app/</link>
+  <description>Real-time updates on Treasury yields, yield curve inversion, crypto basis spreads, and DXY proxies.</description>
+  <language>en-us</language>
+  <item>
+    <title>Yield Curve Inversion Persists: 10Y-3M Spread at -0.65%</title>
+    <link>https://themoonlightlabs.github.io/macropulse-app/</link>
+    <description>Average Treasury Note yield at 3.451% vs Treasury Bills at 4.101% indicates ongoing inverted yield curve conditions. DXY proxy stable at 106.19.</description>
+    <pubDate>Sun, 27 Dec 2026 04:30:00 GMT</pubDate>
+  </item>
+</channel>
+</rss>
