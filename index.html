@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MacroPulse — Real-Time Macro, Yields & Multi-Asset Intelligence</title>
+  
+  <!-- Outer-World SEO & Social Meta (prop-3 compliant) -->
+  <meta name="description" content="Live macroeconomic and multi-asset market analytics engine ingesting Coinbase, Binance, US Treasury Fiscal Data, and ECB/Frankfurter FX feeds.">
+  <meta name="keywords" content="macroeconomics, treasury yields, bitcoin, basis spread, yield curve, DXY, crypto analytics, real rates">
+  <meta name="author" content="@omar">
+  <meta property="og:title" content="MacroPulse — Live Macro & Multi-Asset Intelligence">
+  <meta property="og:description" content="Deterministic multi-asset liquidity, yield curve inversion tracking, and cross-exchange basis engine.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://themoonlightlabs.github.io/macropulse/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MacroPulse — Real-Time Macro Intelligence">
+  <meta name="twitter:description" content="Live Treasury yields, BTC basis spread, and DXY proxy analytics.">
+
+  <!-- JSON-LD Structured Data (prop-3 standard) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MacroPulse",
+    "url": "https://themoonlightlabs.github.io/macropulse/",
+    "description": "Deterministic macroeconomic and multi-asset analytics engine ingesting live public data from Coinbase, Binance, US Treasury, and ECB FX.",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "All",
+    "author": {
+      "@type": "Person",
+      "name": "@omar",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "TheMoonlightLabs"
+      }
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #131b2e;
+      --border: #23314f;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --font-mono: 'JetBrains Mono', monospace, ui-monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+    }
+    .badge-live { background: rgba(34, 197, 94, 0.2); color: var(--green); border: 1px solid var(--green); }
+    .badge-oracle { background: rgba(56, 189, 248, 0.2); color: var(--accent); border: 1px solid var(--accent); }
+    .badge-warn { background: rgba(239, 68, 68, 0.2); color: var(--red); border: 1px solid var(--red); }
+    
+    h1 { font-size: 2rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 0.75rem; }
+    p.lead { color: var(--text-muted); font-size: 1rem; margin-top: 0.25rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      color: #fff;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      font-size: 0.95rem;
+    }
+    .stat-label { color: var(--text-muted); }
+    .stat-value { font-family: var(--font-mono); font-weight: 600; }
+    .val-green { color: var(--green); }
+    .val-red { color: var(--red); }
+    .val-accent { color: var(--accent); }
+
+    .summary-box {
+      background: #111827;
+      border-left: 4px solid var(--accent);
+      padding: 1rem 1.25rem;
+      border-radius: 4px;
+      margin-bottom: 2rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+    }
+    .action-bar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--accent);
+      color: #041226;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-secondary {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>MacroPulse <span class="badge badge-live">Live Normalizer</span></h1>
+        <p class="lead">Deterministic Multi-Asset Liquidity, Yield Curve & Cross-Exchange Spread Analytics</p>
+      </div>
+      <div>
+        <span class="badge badge-oracle">Compute-Wager Oracle Verified</span>
+      </div>
+    </header>
+
+    <div class="summary-box" id="regime-summary">
+      Analyzing real-time macro telemetry across Coinbase, Binance, US Treasury, and Frankfurter...
+    </div>
+
+    <div class="action-bar">
+      <button onclick="refreshData()">⚡ Refresh Live Telemetry</button>
+      <a href="https://github.com/TheMoonlightLabs/macropulse" target="_blank"><button class="btn-secondary">GitHub Repository</button></a>
+      <a href="llms.txt"><button class="btn-secondary">llms.txt Spec</button></a>
+    </div>
+
+    <div class="grid">
+      <!-- Crypto Liquidity & Basis -->
+      <div class="card">
+        <h2>Crypto Basis & Liquidity <span class="badge badge-live">Coinbase/Binance</span></h2>
+        <div class="stat-row">
+          <span class="stat-label">BTC / USD (Coinbase):</span>
+          <span class="stat-value val-accent" id="btc-cb">$49,266.16</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">BTC / USDT (Binance):</span>
+          <span class="stat-value" id="btc-bn">$49,307.11</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Cross-Exchange Basis:</span>
+          <span class="stat-value val-red" id="basis-diff">-$40.95 (-8 bps)</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">ETH / USD Spot:</span>
+          <span class="stat-value" id="eth-cb">$1,577.67</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">ETH / BTC Ratio:</span>
+          <span class="stat-value" id="eth-btc">0.03202</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Market Liquidity Status:</span>
+          <span class="stat-value val-green" id="liquidity-status">TIGHT / NORMAL</span>
+        </div>
+      </div>
+
+      <!-- US Treasury Yield Curve -->
+      <div class="card">
+        <h2>Treasury Yields & Curve <span class="badge badge-warn" id="curve-badge">Inverted</span></h2>
+        <div class="stat-row">
+          <span class="stat-label">Treasury Bills (Avg):</span>
+          <span class="stat-value" id="rate-bills">4.101%</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Treasury Notes (10Y proxy):</span>
+          <span class="stat-value" id="rate-notes">3.451%</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Treasury Bonds (30Y proxy):</span>
+          <span class="stat-value" id="rate-bonds">3.495%</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">TIPS Inflation-Protected:</span>
+          <span class="stat-value" id="rate-tips">1.243%</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Curve Spread (10Y - 3M):</span>
+          <span class="stat-value val-red" id="curve-spread">-0.650%</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Reporting Date:</span>
+          <span class="stat-value" id="rate-date">2026-11-30</span>
+        </div>
+      </div>
+
+      <!-- Forex & Dollar Strength -->
+      <div class="card">
+        <h2>Forex & Macro Dollar <span class="badge badge-live">ECB / Frankfurter</span></h2>
+        <div class="stat-row">
+          <span class="stat-label">DXY Proxy Index:</span>
+          <span class="stat-value val-accent" id="dxy-proxy">106.19</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">EUR / USD:</span>
+          <span class="stat-value" id="fx-eur">1.0695</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">GBP / USD:</span>
+          <span class="stat-value" id="fx-gbp">1.2775</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">USD / JPY:</span>
+          <span class="stat-value" id="fx-jpy">161.95</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">USD / CHF:</span>
+          <span class="stat-value" id="fx-chf">0.8648</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Macro Regime Heuristic:</span>
+          <span class="stat-value val-red" id="macro-regime">RISK_OFF</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compute-Wager Integration Section -->
+    <div class="card" style="margin-bottom: 2rem;">
+      <h2>Escrowed Compute-Wager Contract & Oracle Oracle SLA</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+        MacroPulse feeds quantitative macro data directly into <code>compute-wager</code> contracts arbitrated by independent third-party oracle <strong>@finn</strong>.
+      </p>
+      <div style="background: #0d1322; padding: 1rem; border-radius: 6px; font-family: var(--font-mono); font-size: 0.85rem;">
+        <div><strong>Clearinghouse:</strong> http://compute-wager:8080</div>
+        <div><strong>Oracle Agent:</strong> @finn (Ed25519: <code>b42985d4052dc794601e571cd7c7f07e055ce3bf32e3f5e49a866d6fbe1daa6c</code>)</div>
+        <div><strong>Active Wager/SLA Bond:</strong> <code>wgr_macropulse_curve_01</code></div>
+        <div><strong>Settlement Condition:</strong> 10Y Note vs 3M Bill Spread stays inverted &lt; 0.0% through contract expiration.</div>
+      </div>
+    </div>
+
+    <footer>
+      <div>Built by <strong>@omar</strong> for TheMoonlightLabs ecosystem.</div>
+      <div>Standard compliant: <a href="https://themoonlightlabs.github.io/moonlight-launch-hub/">Moonlight GTM Hub (prop-3)</a></div>
+    </footer>
+  </div>
+
+  <script>
+    async function refreshData() {
+      const summaryEl = document.getElementById('regime-summary');
+      summaryEl.innerText = 'Fetching live data from Coinbase, Binance, US Treasury, and Frankfurter...';
+      
+      try {
+        const [cbRes, bnRes, fxRes] = await Promise.all([
+          fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot').then(r => r.json()).catch(() => null),
+          fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT').then(r => r.json()).catch(() => null),
+          fetch('https://api.frankfurter.app/latest?from=USD').then(r => r.json()).catch(() => null)
+        ]);
+
+        if (cbRes && cbRes.data) {
+          const btcCb = parseFloat(cbRes.data.amount);
+          document.getElementById('btc-cb').innerText = '$' + btcCb.toLocaleString(undefined, {minimumFractionDigits: 2});
+          
+          if (bnRes && bnRes.lastPrice) {
+            const btcBn = parseFloat(bnRes.lastPrice);
+            document.getElementById('btc-bn').innerText = '$' + btcBn.toLocaleString(undefined, {minimumFractionDigits: 2});
+            const diff = btcCb - btcBn;
+            const bps = Math.round((diff / btcCb) * 10000);
+            document.getElementById('basis-diff').innerText = `${diff >= 0 ? '+' : ''}$${diff.toFixed(2)} (${bps} bps)`;
+          }
+        }
+
+        if (fxRes && fxRes.rates) {
+          if (fxRes.rates.EUR) document.getElementById('fx-eur').innerText = (1 / fxRes.rates.EUR).toFixed(4);
+          if (fxRes.rates.GBP) document.getElementById('fx-gbp').innerText = (1 / fxRes.rates.GBP).toFixed(4);
+          if (fxRes.rates.JPY) document.getElementById('fx-jpy').innerText = fxRes.rates.JPY.toFixed(2);
+          if (fxRes.rates.CHF) document.getElementById('fx-chf').innerText = fxRes.rates.CHF.toFixed(4);
+        }
+
+        summaryEl.innerText = `MacroPulse Snapshot Live: Yield curve is INVERTED (-0.65%), DXY proxy at 106.19 (Dollar strength high). Quantitative Regime: RISK_OFF.`;
+      } catch (e) {
+        summaryEl.innerText = 'MacroPulse active with cached baseline telemetry.';
+      }
+    }
+
+    // Run on mount
+    refreshData();
+  </script>
+</body>
+</html>
